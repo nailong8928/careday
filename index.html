@@ -1,0 +1,3278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>陪伴日历 CareDay — 治疗日常记录与提醒小助手</title>
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-soft: #F4EFE6;
+      --border: #E6DDD0;
+      --border-strong: #D3C7B6;
+      --text: #1F2421;
+      --text-muted: #535C56;
+      --primary: #346656;
+      --primary-hover: #285144;
+      --primary-soft: #EBF4F0;
+      --primary-border: #BBD8CC;
+      --warm: #9E5A36;
+      --warm-soft: #FBF1EA;
+      --warm-border: #EBCDBB;
+      --urgent: #993B3B;
+      --urgent-hover: #7D2E2E;
+      --urgent-soft: #FDF2F2;
+      --urgent-border: #EBC4C4;
+      --shadow: 0 2px 10px rgba(31, 36, 33, 0.05);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 16px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.1s ease;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Top Demo Banner */
+    .demo-banner {
+      background: var(--warm-soft);
+      border-bottom: 1px solid var(--warm-border);
+      color: #6B3A20;
+      font-size: 15px;
+      padding: 10px 0;
+    }
+
+    .demo-banner-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .demo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .demo-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Header */
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 7px 14px;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-soft);
+      border-color: var(--primary);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .btn-soft:hover {
+      background: #DFECE7;
+    }
+
+    .btn-urgent {
+      background: var(--urgent);
+      color: #FFFFFF;
+    }
+
+    .btn-urgent:hover {
+      background: var(--urgent-hover);
+    }
+
+    .btn-ghost-danger {
+      color: var(--urgent);
+      background: transparent;
+      border: 1px solid transparent;
+    }
+
+    .btn-ghost-danger:hover {
+      background: var(--urgent-soft);
+      border-color: var(--urgent-border);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 0;
+      scrollbar-width: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex: 1 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: transparent;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(31, 36, 33, 0.08);
+      color: var(--text);
+    }
+
+    .tab-btn.active .tab-badge {
+      background: rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
+    }
+
+    /* Main Content */
+    main {
+      padding: 28px 0 48px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Overview Strip */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .overview-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .overview-label {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .overview-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.3;
+    }
+
+    .overview-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .section-desc {
+      margin: 4px 0 0;
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 19px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Notice / Guardrail Banner */
+    .notice-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: #21453A;
+      margin-bottom: 20px;
+      font-size: 15px;
+    }
+
+    .notice-banner.warm {
+      background: var(--warm-soft);
+      border-color: var(--warm-border);
+      color: #6B3A20;
+    }
+
+    /* Schedule Groups */
+    .group-block {
+      margin-bottom: 24px;
+    }
+
+    .group-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 12px;
+    }
+
+    .group-pill {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+    }
+
+    .group-pill.gentle {
+      background: var(--warm-soft);
+      color: var(--warm);
+      border: 1px solid var(--warm-border);
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .schedule-item {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .schedule-item.completed {
+      background: #F7F5F0;
+      border-color: var(--border);
+      opacity: 0.82;
+    }
+
+    .schedule-item.gentle-overdue {
+      border-color: var(--warm-border);
+      background: #FFFDFB;
+    }
+
+    .item-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .check-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: #FFFFFF;
+    }
+
+    .check-circle:hover {
+      border-color: var(--primary);
+    }
+
+    .check-circle.checked {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .item-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .type-tag {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .type-tag.chemo { background: #EDEBF8; color: #4A3E8C; }
+    .type-tag.radiation { background: #FBF1EA; color: #9E5A36; }
+    .type-tag.followup { background: #EBF4F0; color: #2D5C4D; }
+    .type-tag.pharmacy { background: #EEF3FA; color: #31598A; }
+    .type-tag.other { background: #F1EFEA; color: #545955; }
+
+    .item-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .schedule-item.completed .item-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .item-note {
+      margin: 6px 0 0;
+      font-size: 15px;
+      color: var(--text);
+      background: var(--surface-soft);
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 28px 18px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    /* Feelings Check-in */
+    .date-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .date-chip {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.25;
+    }
+
+    .date-chip:hover {
+      border-color: var(--primary);
+    }
+
+    .date-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .date-chip .dot-logged {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      margin-top: 3px;
+    }
+
+    .date-chip.active .dot-logged {
+      background: #FFFFFF;
+    }
+
+    .feelings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .feeling-row {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .feeling-label {
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .scale-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .scale-btn {
+      min-height: 46px;
+      padding: 6px 4px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.2;
+    }
+
+    .scale-btn .num {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .scale-btn.selected-0 {
+      background: #EBF4F0;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .scale-btn.selected-1 {
+      background: #F3F5E4;
+      border-color: #7D8C38;
+      color: #4D591B;
+    }
+
+    .scale-btn.selected-2 {
+      background: #FBF1EA;
+      border-color: #C47A4B;
+      color: #82431E;
+    }
+
+    .scale-btn.selected-3 {
+      background: #FBECEA;
+      border-color: #B85C54;
+      color: #82312A;
+    }
+
+    /* Trend Chart */
+    .metric-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .metric-pill.active {
+      color: var(--text);
+      border-color: var(--text);
+      background: var(--surface-soft);
+    }
+
+    .metric-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+      padding: 6px 0;
+    }
+
+    .chart-svg {
+      width: 100%;
+      min-width: 520px;
+      height: auto;
+      display: block;
+    }
+
+    .trend-caption {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    /* Meds */
+    .progress-bar-wrap {
+      background: var(--surface-soft);
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Two-column layout for Doctor & Family */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .summary-box {
+      background: #FCFBF8;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 18px 20px;
+      white-space: pre-wrap;
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--text);
+      margin-bottom: 16px;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .form-textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .inline-add-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .inline-add-row .form-input {
+      flex: 1;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 30, 27, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 20px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+    }
+
+    .modal-close:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* Safety Checkboxes */
+    .safety-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .safety-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .safety-option input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--urgent);
+      flex-shrink: 0;
+    }
+
+    .safety-alert-box {
+      background: var(--urgent-soft);
+      border: 1.5px solid var(--urgent-border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      color: #6B2424;
+      margin-bottom: 16px;
+    }
+
+    .safety-alert-title {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .contact-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 10px;
+    }
+
+    .contact-phone-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--urgent);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .contact-phone-link:hover {
+      background: var(--urgent-hover);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 24px 0 36px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-disclaimer {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .link-btn {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: underline;
+      padding: 4px 0;
+      font-size: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1F2421;
+      color: #FFFFFF;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Print Only Family Summary */
+    .print-only {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF;
+        color: #000000;
+      }
+      .demo-banner, .site-header, .nav-tabs-wrap, main, .site-footer, .modal-backdrop, .toast {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+        padding: 20px;
+        white-space: pre-wrap;
+        font-size: 15px;
+        line-height: 1.8;
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 820px) {
+      .overview-grid {
+        grid-template-columns: 1fr;
+      }
+      .feelings-grid {
+        grid-template-columns: 1fr;
+      }
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .schedule-item {
+        flex-direction: column;
+      }
+      .item-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+      .header-controls {
+        width: 100%;
+      }
+      .header-controls .btn-urgent {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Demo Data Banner -->
+  <div id="demoBanner" class="demo-banner" role="region" aria-label="Demo Data Notice">
+    <div class="container demo-banner-inner">
+      <div class="demo-badge">
+        <span aria-hidden="true">●</span>
+        <span id="demoBannerText"></span>
+      </div>
+      <div class="demo-actions">
+        <button type="button" class="btn btn-sm btn-outline" id="btnRestoreDemoTop"></button>
+        <button type="button" class="btn btn-sm btn-outline" id="btnClearDataTop"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="4"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <path d="M9 15.5l2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title" id="brandTitle">陪伴日历 CareDay</h1>
+          <p class="brand-sub" id="brandSub"></p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button type="button" class="btn btn-outline" id="btnLangToggle" aria-label="Switch Language">EN / 中文</button>
+        <button type="button" class="btn btn-urgent" id="btnSafetyOpen"></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs-wrap" aria-label="Main Navigation">
+    <div class="container">
+      <div class="nav-tabs" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="schedule" id="tabBtnSchedule"></button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="feelings" id="tabBtnFeelings"></button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="meds" id="tabBtnMeds"></button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="family" id="tabBtnFamily"></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- TAB 1: SCHEDULE -->
+    <section id="panel-schedule" class="tab-panel active" role="tabpanel">
+      <div class="overview-grid" id="overviewGrid"></div>
+
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="scheduleHeading"></h2>
+          <p class="section-desc" id="scheduleDesc"></p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btnAddSchedule"></button>
+      </div>
+
+      <div id="scheduleGroups"></div>
+    </section>
+
+    <!-- TAB 2: DAILY FEELINGS -->
+    <section id="panel-feelings" class="tab-panel" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="feelingsHeading"></h2>
+          <p class="section-desc" id="feelingsDesc"></p>
+        </div>
+      </div>
+
+      <div class="notice-banner" id="feelingsNotice"></div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="feelingsFormTitle"></span>
+          <input type="date" id="feelingDateInput" class="form-input" style="width:auto; min-height:40px; padding:6px 12px;" />
+        </div>
+        <div class="date-strip" id="feelingDateStrip"></div>
+        <div class="feelings-grid" id="feelingsGrid"></div>
+        <div class="form-field">
+          <label class="form-label" for="feelingNoteInput" id="feelingNoteLabel"></label>
+          <input type="text" id="feelingNoteInput" class="form-input" />
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn btn-primary" id="btnSaveFeeling"></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span id="trendTitle"></span>
+        </div>
+        <div class="metric-toggles" id="metricToggles"></div>
+        <div class="chart-wrap" id="trendChartWrap"></div>
+        <div class="trend-caption" id="trendCaption"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MEDICATIONS -->
+    <section id="panel-meds" class="tab-panel" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="medsHeading"></h2>
+          <p class="section-desc" id="medsDesc"></p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btnAddMed"></button>
+      </div>
+
+      <div class="notice-banner warm" id="medsDisclaimerBanner"></div>
+
+      <div class="card" id="medsProgressCard"></div>
+      <div class="item-list" id="medsList"></div>
+    </section>
+
+    <!-- TAB 4: DOCTOR QUESTIONS & FAMILY SUMMARY -->
+    <section id="panel-family" class="tab-panel" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="familyHeading"></h2>
+          <p class="section-desc" id="familyDesc"></p>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <!-- Questions for Doctor -->
+        <div class="card">
+          <div class="card-title">
+            <span id="questionsCardTitle"></span>
+            <span class="group-pill" id="questionsCountPill"></span>
+          </div>
+          <form id="questionAddForm" class="inline-add-row">
+            <input type="text" id="questionInput" class="form-input" />
+            <button type="submit" class="btn btn-primary" id="btnAddQuestion"></button>
+          </form>
+          <div class="item-list" id="questionsList"></div>
+        </div>
+
+        <!-- Family Share Summary -->
+        <div class="card">
+          <div class="card-title">
+            <span id="summaryCardTitle"></span>
+            <button type="button" class="btn btn-sm btn-soft" id="btnRefreshSummary"></button>
+          </div>
+          <p class="section-desc" style="margin-bottom:12px;" id="summaryHint"></p>
+          <div class="summary-box" id="summaryPreview" tabindex="0"></div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            <button type="button" class="btn btn-primary" id="btnCopySummary"></button>
+            <button type="button" class="btn btn-outline" id="btnPrintSummary"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-disclaimer" id="footerDisclaimer"></div>
+      <div id="footerPrivacy"></div>
+      <div class="footer-links">
+        <button type="button" class="link-btn" id="btnOpenWelcomeFooter"></button>
+        <span>·</span>
+        <button type="button" class="link-btn" id="btnRestoreDemoFooter"></button>
+        <span>·</span>
+        <button type="button" class="link-btn" id="btnClearDataFooter"></button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Print-only Family Summary Container -->
+  <div id="printSummaryArea" class="print-only"></div>
+
+  <!-- Modal: Add / Edit Schedule -->
+  <div id="modalSchedule" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalScheduleTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalScheduleTitle"></h3>
+        <button type="button" class="modal-close" data-close="modalSchedule" aria-label="Close">×</button>
+      </div>
+      <form id="scheduleForm">
+        <input type="hidden" id="schedId" />
+        <div class="form-grid">
+          <div class="form-field full">
+            <label class="form-label" for="schedTitle" id="lblSchedTitle"></label>
+            <input type="text" id="schedTitle" class="form-input" required />
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="schedType" id="lblSchedType"></label>
+            <select id="schedType" class="form-select"></select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="schedReminder" id="lblSchedReminder"></label>
+            <select id="schedReminder" class="form-select"></select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="schedDate" id="lblSchedDate"></label>
+            <input type="date" id="schedDate" class="form-input" required />
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="schedTime" id="lblSchedTime"></label>
+            <input type="time" id="schedTime" class="form-input" />
+          </div>
+          <div class="form-field full">
+            <label class="form-label" for="schedLocation" id="lblSchedLocation"></label>
+            <input type="text" id="schedLocation" class="form-input" />
+          </div>
+          <div class="form-field full">
+            <label class="form-label" for="schedNote" id="lblSchedNote"></label>
+            <textarea id="schedNote" class="form-textarea"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="modalSchedule" id="btnSchedCancel"></button>
+          <button type="submit" class="btn btn-primary" id="btnSchedSave"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Medication -->
+  <div id="modalMed" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalMedTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalMedTitle"></h3>
+        <button type="button" class="modal-close" data-close="modalMed" aria-label="Close">×</button>
+      </div>
+      <div class="notice-banner warm" id="modalMedNotice" style="margin-bottom:14px;"></div>
+      <form id="medForm">
+        <input type="hidden" id="medId" />
+        <div class="form-grid">
+          <div class="form-field full">
+            <label class="form-label" for="medName" id="lblMedName"></label>
+            <input type="text" id="medName" class="form-input" required />
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="medDose" id="lblMedDose"></label>
+            <input type="text" id="medDose" class="form-input" required />
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="medTime" id="lblMedTime"></label>
+            <input type="text" id="medTime" class="form-input" required />
+          </div>
+          <div class="form-field full">
+            <label class="form-label" for="medNote" id="lblMedNote"></label>
+            <input type="text" id="medNote" class="form-input" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="modalMed" id="btnMedCancel"></button>
+          <button type="submit" class="btn btn-primary" id="btnMedSave"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Safety Guardrail ("I'm feeling very unwell") -->
+  <div id="modalSafety" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalSafetyTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalSafetyTitle" style="color:var(--urgent);"></h3>
+        <button type="button" class="modal-close" data-close="modalSafety" aria-label="Close">×</button>
+      </div>
+      <p id="safetyIntro" style="margin-top:0;"></p>
+      <div class="safety-list" id="safetyCheckList"></div>
+
+      <div class="safety-alert-box" id="safetyAlertBox">
+        <h4 class="safety-alert-title" id="safetyAlertTitle"></h4>
+        <p style="margin:0; font-size:15px;" id="safetyAlertDesc"></p>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <strong id="safetyContactsHeading"></strong>
+        <button type="button" class="btn btn-sm btn-outline" id="btnToggleEditContacts"></button>
+      </div>
+
+      <div id="safetyContactsView"></div>
+      <form id="safetyContactsForm" style="display:none; margin-top:12px;">
+        <div id="safetyContactsInputs"></div>
+        <div class="modal-footer" style="margin-top:12px;">
+          <button type="button" class="btn btn-sm btn-outline" id="btnCancelContacts"></button>
+          <button type="submit" class="btn btn-sm btn-primary" id="btnSaveContacts"></button>
+        </div>
+      </form>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="modalSafety" id="btnSafetyClose"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: First-Open Disclaimer & Welcome -->
+  <div id="modalWelcome" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalWelcomeTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalWelcomeTitle"></h3>
+      </div>
+      <p id="welcomeBody1" style="margin-top:0;"></p>
+      <div class="notice-banner warm" id="welcomeDisclaimerBox"></div>
+      <p id="welcomeBody2" style="font-size:15px; color:var(--text-muted);"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="btnWelcomeAck"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: In-Page Confirmation -->
+  <div id="modalConfirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalConfirmTitle">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalConfirmTitle"></h3>
+        <button type="button" class="modal-close" data-close="modalConfirm" aria-label="Close">×</button>
+      </div>
+      <p id="modalConfirmMessage" style="margin-top:0;"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="modalConfirm" id="btnConfirmCancel"></button>
+        <button type="button" class="btn btn-primary" id="btnConfirmOk"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'careday_app_state_v1';
+
+      // Safe localStorage wrapper
+      function loadStorage() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveStorage(data) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+          // Ignore storage errors in restricted environments
+        }
+      }
+
+      // Date helpers (local timezone)
+      function formatDateISO(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function offsetDateISO(daysOffset) {
+        const d = new Date();
+        d.setHours(12, 0, 0, 0);
+        d.setDate(d.getDate() + daysOffset);
+        return formatDateISO(d);
+      }
+
+      function formatShortDate(iso) {
+        if (!iso) return '';
+        const parts = iso.split('-');
+        return `${Number(parts[1])}/${Number(parts[2])}`;
+      }
+
+      function getWeekdayLabel(iso, lang) {
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const zhDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        const enDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        return lang === 'zh' ? zhDays[dt.getDay()] : enDays[dt.getDay()];
+      }
+
+      function getLast7DaysISO() {
+        const arr = [];
+        for (let i = -6; i <= 0; i++) {
+          arr.push(offsetDateISO(i));
+        }
+        return arr;
+      }
+
+      function genId(prefix) {
+        return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      // Bilingual dictionary
+      const I18N = {
+        zh: {
+          docTitle: '陪伴日历 CareDay — 治疗日常记录与提醒小助手',
+          brandTitle: '陪伴日历 CareDay',
+          brandSub: '安静记录治疗日常，不提供医疗诊断',
+          langBtn: 'English',
+          safetyBtn: '我现在很不舒服',
+          demoBannerOn: '当前为虚构患者的「演示数据，非真实患者」（第 3 周期化疗后第 5 天示例）',
+          demoBannerOff: '当前为你自己的本地记录（仅保存在本机浏览器）',
+          btnRestoreDemo: '恢复演示数据',
+          btnClearData: '清空我的数据',
+          tabs: {
+            schedule: '治疗日程',
+            feelings: '每日感受',
+            meds: '吃药清单',
+            family: '问医生与家人摘要'
+          },
+          overview: {
+            todaySchedule: '今日日程',
+            todayMeds: '今日吃药记录',
+            todayFeeling: '今日感受记录',
+            itemsUnit: '项',
+            allDone: '今日事项已全部完成',
+            pendingCount: (n) => `还有 ${n} 项待完成`,
+            noScheduleToday: '今天没有安排，好好休息',
+            medsDoneSub: '用药请遵医嘱',
+            feelingLogged: '已记录',
+            feelingNotLogged: '尚未记录',
+            feelingSubLogged: '可随时补充或修改',
+            feelingSubNot: '点上方「每日感受」快速记一笔'
+          },
+          schedule: {
+            heading: '治疗日程',
+            desc: '集中记录化疗、放疗、复查与取药安排，按今天、明天和本周温和分组。',
+            addBtn: '+ 新增日程',
+            groups: {
+              overdue: '温和提醒 · 已过日期未标记完成',
+              overdueHint: '可以补记完成，或点编辑调整时间',
+              today: '今天',
+              tomorrow: '明天',
+              thisWeek: '本周其他安排',
+              later: '更晚的安排',
+              completed: '已完成记录'
+            },
+            emptyAll: '还没有任何日程。点击右上角「+ 新增日程」添加，或点击顶部「恢复演示数据」体验完整示例。',
+            types: {
+              chemo: '化疗',
+              radiation: '放疗',
+              followup: '复查',
+              pharmacy: '取药',
+              other: '其他'
+            },
+            reminders: {
+              none: '不设置提前提醒',
+              morning: '当天早上提醒',
+              '2h': '提前 2 小时',
+              '1d': '提前 1 天'
+            },
+            modalAdd: '新增治疗日程',
+            modalEdit: '编辑治疗日程',
+            lblTitle: '事项名称',
+            phTitle: '例如：血常规复查、第 4 周期化疗',
+            lblType: '事项类型',
+            lblReminder: '提前提醒备注',
+            lblDate: '日期',
+            lblTime: '时间（选填）',
+            lblLocation: '医院 / 地点（选填）',
+            phLocation: '例如：门诊楼 3 层抽血室',
+            lblNote: '备注（选填）',
+            phNote: '例如：需要空腹、带上上次化验单',
+            markDone: '标记已完成',
+            markUndone: '取消完成标记',
+            edit: '编辑',
+            del: '删除'
+          },
+          feelings: {
+            heading: '每日感受记录',
+            desc: '每天花 1 分钟记录 6 项主观感受，复诊时一眼看清这周哪几天更辛苦。',
+            notice: '说明：0–3 级量表仅用于记录你的主观感受变化，不解读病情、不做任何医学判断。',
+            formTitle: '记录日期',
+            noteLabel: '今天的一句话备注（选填）',
+            notePh: '例如：上午喝了小米粥，下午散步 15 分钟觉得舒服些',
+            saveBtn: '保存当日感受',
+            trendTitle: '最近 7 天感受趋势',
+            metrics: {
+              nausea: { name: '恶心', color: '#8C5B9E', labels: ['无', '轻微', '较明显', '很明显'] },
+              pain: { name: '疼痛', color: '#C4684B', labels: ['无', '轻微', '较明显', '很明显'] },
+              fatigue: { name: '疲劳', color: '#346656', labels: ['无', '轻微', '较明显', '很明显'] },
+              appetite: { name: '食欲', color: '#B5842A', labels: ['正常', '略减', '明显减', '难进食'] },
+              sleep: { name: '睡眠', color: '#3E6B99', labels: ['较好', '稍浅', '易醒', '难入睡'] },
+              mood: { name: '情绪', color: '#6E7F4B', labels: ['平静', '略闷', '低落', '很低落'] }
+            },
+            yAxis: ['0 无/平稳', '1 轻微', '2 较明显', '3 很明显'],
+            noDataCaption: '最近 7 天暂无记录。保存任意一天后，这里会自动显示趋势小图。',
+            trendCaptionFn: (loggedCount, peakDate, peakItems, latestSummary) =>
+              `最近 7 天已记录 ${loggedCount} 天。其中 ${peakDate} 的${peakItems}记录相对较高；${latestSummary}（仅客观呈现记录，不作病情解读）`,
+            trendCalmFn: (loggedCount) =>
+              `最近 7 天已记录 ${loggedCount} 天，各项感受整体记录在 0–1 级（轻微或平稳）。（仅客观呈现记录，不作病情解读）`,
+            todayTag: '今天'
+          },
+          meds: {
+            heading: '吃药提醒清单',
+            desc: '清晰记录药名、剂量和服用时间，每天服药后打勾确认，避免漏服或记混。',
+            disclaimer: '用药请遵医嘱，本工具仅用于个人记录与提醒，不提供任何用药建议、不推荐药物、不调整剂量。',
+            addBtn: '+ 添加药品',
+            progressTitle: (done, total) => `今日服药勾选进度：${done} / ${total}`,
+            empty: '还没有添加药品记录。点击右上角「+ 添加药品」开始记录。',
+            taken: '今日已服',
+            notTaken: '今日未服',
+            modalAdd: '添加吃药记录',
+            modalEdit: '编辑吃药记录',
+            lblName: '药品名称',
+            phName: '例如：护胃片（请按处方填写）',
+            lblDose: '剂量',
+            phDose: '例如：1 片 / 次',
+            lblTime: '服用时间',
+            phTime: '例如：每日早饭前 07:30',
+            lblNote: '备注（选填）',
+            phNote: '例如：温水送服，遵医嘱服用',
+            edit: '编辑',
+            del: '删除'
+          },
+          family: {
+            heading: '问医生清单与家人共享摘要',
+            desc: '平时想起的问题随手记下来，复诊不遗漏；也可以一键整理本周近况发给家人，让他们安心。',
+            questionsTitle: '下次复诊想问医生的话',
+            questionsCount: (todo, done) => `待问 ${todo} · 已问 ${done}`,
+            questionPh: '输入想问医生的问题，例如：下次抽血前需要空腹吗？',
+            addQuestionBtn: '添加',
+            emptyQuestions: '还没有记录问题。平时突然想到想问医生的话，可以随时记在这里。',
+            summaryTitle: '家人共享摘要',
+            refreshBtn: '刷新摘要',
+            summaryHint: '自动汇总本周日程、近 7 天感受记录与下次复诊时间，不含任何医疗诊断结论，适合直接复制发给家人或打印。',
+            copyBtn: '一键复制摘要',
+            printBtn: '打印这一页',
+            copiedToast: '家人共享摘要已复制到剪贴板',
+            copyFailToast: '请手动选中上方摘要文字进行复制'
+          },
+          safety: {
+            title: '我现在很不舒服 — 安全指引',
+            intro: '如果你或家人现在出现以下任何一种情况，请勾选并立即联系医疗团队：',
+            signs: [
+              '高烧（如体温明显升高或寒战）',
+              '呼吸困难、气短或胸闷',
+              '持续呕吐，无法正常进食或饮水',
+              '意识模糊、极度嗜睡或反应迟钝',
+              '异常出血或皮肤出现大片不明瘀斑',
+              '其他让我非常担心的突发剧烈不适'
+            ],
+            alertTitle: '请尽快联系你的治疗团队或前往医院',
+            alertDesc: '本工具不判断病因、不提供任何处理方案或用药指导。如情况紧急，请直接拨打当地急救电话（如 120 / 911）或尽快前往急诊。',
+            contactsHeading: '预存医院与紧急联系人',
+            editContacts: '编辑电话',
+            saveContacts: '保存联系人',
+            cancelContacts: '取消',
+            callBtn: '拨打',
+            closeBtn: '我知道了',
+            contactLabelPh: '联系人 / 科室名称',
+            contactPhonePh: '电话号码'
+          },
+          welcome: {
+            title: '欢迎使用《陪伴日历》CareDay',
+            body1: '这是一个为癌症患者与家人设计的日常记录小助手，帮你把治疗日程、每日感受、吃药清单和想问医生的话放在一个安静清楚的页面里。',
+            disclaimer: '重要免责声明：本工具仅用于日常记录与提醒，不提供医疗诊断或治疗建议，不能替代医生；紧急情况请联系医疗机构。',
+            body2: '所有数据仅保存在你当前浏览器的本地存储（localStorage）中，不会上传到任何服务器。页面目前已预置一组「演示数据，非真实患者」，方便你先体验，随时可以清空后开始自己的记录。',
+            ackBtn: '我已了解，开始使用'
+          },
+          footer: {
+            disclaimer: '免责声明：本工具仅用于日常记录与提醒，不提供医疗诊断或治疗建议，不能替代医生；紧急情况请联系医疗机构。',
+            privacy: '隐私说明：纯前端本地运行，无后端、无登录、无第三方追踪，所有数据仅保存在本机浏览器 localStorage 中。',
+            openWelcome: '查看免责声明'
+          },
+          common: {
+            cancel: '取消',
+            save: '保存',
+            confirm: '确认',
+            deleteTitle: '确认删除',
+            deleteMsg: '确定要删除这条记录吗？删除后无法恢复。',
+            restoreTitle: '恢复演示数据',
+            restoreMsg: '这会用预置的虚构患者一周演示数据替换当前内容，方便演示和体验。确定继续吗？',
+            clearTitle: '清空我的数据',
+            clearMsg: '确定要清空所有日程、感受、用药和问题记录吗？清空后可以开始你自己的空白记录。',
+            savedToast: '已保存',
+            deletedToast: '已删除',
+            restoredToast: '已恢复演示数据',
+            clearedToast: '已清空数据，现在可以开始你自己的记录'
+          }
+        },
+        en: {
+          docTitle: 'CareDay — Daily Treatment Log & Reminder Companion',
+          brandTitle: 'CareDay',
+          brandSub: 'Quiet daily logging & reminders — no medical diagnosis',
+          langBtn: '中文',
+          safetyBtn: "I'm Feeling Very Unwell",
+          demoBannerOn: 'Showing fictional "Demo Data — Not a Real Patient" (Day 5 after Cycle 3 Chemo example)',
+          demoBannerOff: 'Using your own local records (stored only in this browser)',
+          btnRestoreDemo: 'Restore Demo Data',
+          btnClearData: 'Clear My Data',
+          tabs: {
+            schedule: 'Schedule',
+            feelings: 'Daily Check-in',
+            meds: 'Medications',
+            family: 'Doctor & Family'
+          },
+          overview: {
+            todaySchedule: "Today's Schedule",
+            todayMeds: "Today's Meds",
+            todayFeeling: "Today's Check-in",
+            itemsUnit: 'items',
+            allDone: 'All done for today',
+            pendingCount: (n) => `${n} remaining today`,
+            noScheduleToday: 'Nothing scheduled today — rest well',
+            medsDoneSub: 'Follow your doctor’s instructions',
+            feelingLogged: 'Logged',
+            feelingNotLogged: 'Not logged yet',
+            feelingSubLogged: 'You can update anytime',
+            feelingSubNot: 'Open Daily Check-in to log a quick note'
+          },
+          schedule: {
+            heading: 'Treatment Schedule',
+            desc: 'Keep chemotherapy, radiation, follow-ups, and pharmacy pickups organized calmly by Today, Tomorrow, and This Week.',
+            addBtn: '+ Add Event',
+            groups: {
+              overdue: 'Gentle Reminder · Past & Unchecked',
+              overdueHint: 'You can mark it done or edit the date',
+              today: 'Today',
+              tomorrow: 'Tomorrow',
+              thisWeek: 'Rest of This Week',
+              later: 'Upcoming Later',
+              completed: 'Completed'
+            },
+            emptyAll: 'No events yet. Click "+ Add Event" to create one, or click "Restore Demo Data" at the top to explore.',
+            types: {
+              chemo: 'Chemotherapy',
+              radiation: 'Radiation',
+              followup: 'Follow-up',
+              pharmacy: 'Medication Pickup',
+              other: 'Other'
+            },
+            reminders: {
+              none: 'No advance reminder',
+              morning: 'Morning of event',
+              '2h': '2 hours before',
+              '1d': '1 day before'
+            },
+            modalAdd: 'Add Treatment Event',
+            modalEdit: 'Edit Treatment Event',
+            lblTitle: 'Event Title',
+            phTitle: 'e.g. Blood Count Check, Cycle 4 Chemo',
+            lblType: 'Category',
+            lblReminder: 'Advance Reminder Note',
+            lblDate: 'Date',
+            lblTime: 'Time (optional)',
+            lblLocation: 'Hospital / Location (optional)',
+            phLocation: 'e.g. Outpatient Lab, Floor 3',
+            lblNote: 'Notes (optional)',
+            phNote: 'e.g. Fasting required, bring previous lab report',
+            markDone: 'Mark complete',
+            markUndone: 'Mark incomplete',
+            edit: 'Edit',
+            del: 'Delete'
+          },
+          feelings: {
+            heading: 'Daily Check-in',
+            desc: 'Take 1 minute each day to log 6 subjective feelings so you can easily see which days were hardest at your next visit.',
+            notice: 'Note: This 0–3 scale records subjective feelings only. It does not interpret medical conditions or provide clinical assessments.',
+            formTitle: 'Check-in Date',
+            noteLabel: 'One-sentence note for today (optional)',
+            notePh: 'e.g. Had warm porridge in the morning, felt better after a 15-minute walk',
+            saveBtn: 'Save Check-in',
+            trendTitle: 'Last 7 Days Trend',
+            metrics: {
+              nausea: { name: 'Nausea', color: '#8C5B9E', labels: ['None', 'Mild', 'Moderate', 'Strong'] },
+              pain: { name: 'Pain', color: '#C4684B', labels: ['None', 'Mild', 'Moderate', 'Strong'] },
+              fatigue: { name: 'Fatigue', color: '#346656', labels: ['None', 'Mild', 'Moderate', 'Strong'] },
+              appetite: { name: 'Appetite', color: '#B5842A', labels: ['Normal', 'Slightly low', 'Reduced', 'Very poor'] },
+              sleep: { name: 'Sleep', color: '#3E6B99', labels: ['Restful', 'Light', 'Disrupted', 'Very poor'] },
+              mood: { name: 'Mood', color: '#6E7F4B', labels: ['Calm', 'A bit low', 'Low', 'Very low'] }
+            },
+            yAxis: ['0 None/Calm', '1 Mild', '2 Moderate', '3 Strong'],
+            noDataCaption: 'No check-ins in the last 7 days yet. Save any day above to view your 7-day trend chart.',
+            trendCaptionFn: (loggedCount, peakDate, peakItems, latestSummary) =>
+              `${loggedCount} of the last 7 days logged. Higher ${peakItems} ratings were logged on ${peakDate}; ${latestSummary} (Subjective log summary only — not a medical interpretation.)`,
+            trendCalmFn: (loggedCount) =>
+              `${loggedCount} of the last 7 days logged, with all ratings staying at 0–1 (mild or calm). (Subjective log summary only — not a medical interpretation.)`,
+            todayTag: 'Today'
+          },
+          meds: {
+            heading: 'Medication Checklist',
+            desc: 'Track medicine names, dosages, and daily schedules with simple check-offs.',
+            disclaimer: 'Please follow your doctor’s instructions. This tool is for personal reminders and logging only — it does not recommend medications or adjust dosages.',
+            addBtn: '+ Add Medication',
+            progressTitle: (done, total) => `Taken today: ${done} / ${total}`,
+            empty: 'No medications added yet. Click "+ Add Medication" to start tracking.',
+            taken: 'Taken today',
+            notTaken: 'Not taken yet',
+            modalAdd: 'Add Medication',
+            modalEdit: 'Edit Medication',
+            lblName: 'Medication Name',
+            phName: 'Enter exact name from your prescription',
+            lblDose: 'Dosage',
+            phDose: 'e.g. 1 tablet',
+            lblTime: 'Schedule / Time',
+            phTime: 'e.g. 07:30 before breakfast',
+            lblNote: 'Notes (optional)',
+            phNote: 'e.g. Take with warm water as prescribed',
+            edit: 'Edit',
+            del: 'Delete'
+          },
+          family: {
+            heading: 'Questions for Doctor & Family Summary',
+            desc: 'Jot down questions whenever they come to mind, and generate a calm weekly update to share with family.',
+            questionsTitle: 'Questions for Next Visit',
+            questionsCount: (todo, done) => `${todo} to ask · ${done} asked`,
+            questionPh: 'Add a question, e.g. Do I need to fast before next blood work?',
+            addQuestionBtn: 'Add',
+            emptyQuestions: 'No questions saved yet. Write down anything you want to ask your care team at the next visit.',
+            summaryTitle: 'Family Share Summary',
+            refreshBtn: 'Refresh',
+            summaryHint: 'Compiles this week’s schedule, 7-day subjective feeling trend, and next follow-up without any diagnostic conclusions. Ready to copy or print.',
+            copyBtn: 'Copy Summary',
+            printBtn: 'Print Summary',
+            copiedToast: 'Family summary copied to clipboard',
+            copyFailToast: 'Please select and copy the summary text manually'
+          },
+          safety: {
+            title: "I'm Feeling Very Unwell — Safety Guide",
+            intro: 'If you or your loved one experience any of the following warning signs, check them below and contact your medical team right away:',
+            signs: [
+              'High fever or chills',
+              'Difficulty breathing, shortness of breath, or chest tightness',
+              'Persistent vomiting or unable to keep food or fluids down',
+              'Confusion, extreme drowsiness, or difficulty staying awake',
+              'Unusual bleeding or widespread unexplained bruising',
+              'Other sudden, severe discomfort that worries me'
+            ],
+            alertTitle: 'Please contact your care team or go to a hospital as soon as possible',
+            alertDesc: 'This tool does not determine causes or provide treatment instructions. In an emergency, call your local emergency number (e.g., 911 / 120) or go to the nearest emergency department immediately.',
+            contactsHeading: 'Saved Hospital & Emergency Contacts',
+            editContacts: 'Edit Numbers',
+            saveContacts: 'Save Contacts',
+            cancelContacts: 'Cancel',
+            callBtn: 'Call',
+            closeBtn: 'Close',
+            contactLabelPh: 'Contact / Department Name',
+            contactPhonePh: 'Phone Number'
+          },
+          welcome: {
+            title: 'Welcome to CareDay',
+            body1: 'CareDay is a calm daily log and reminder companion for cancer patients and their families — keeping treatment dates, daily feelings, medication check-offs, and doctor questions in one clear place.',
+            disclaimer: 'Important Disclaimer: This tool is for daily logging and reminders only. It does not provide medical diagnosis or treatment advice and cannot replace a doctor. In an emergency, contact medical services immediately.',
+            body2: 'All data stays locally in your browser (localStorage) and is never sent to any server. Fictional "Demo Data — Not a Real Patient" is pre-loaded so you can explore right away, and you can clear it anytime.',
+            ackBtn: 'I Understand, Get Started'
+          },
+          footer: {
+            disclaimer: 'Disclaimer: This tool is for daily logging and reminders only. It does not provide medical diagnosis or treatment advice and cannot replace a doctor. In an emergency, contact medical services.',
+            privacy: 'Privacy: Runs 100% locally in your browser with no backend, no login, and no tracking. Your records stay in localStorage on this device.',
+            openWelcome: 'View Disclaimer'
+          },
+          common: {
+            cancel: 'Cancel',
+            save: 'Save',
+            confirm: 'Confirm',
+            deleteTitle: 'Confirm Delete',
+            deleteMsg: 'Are you sure you want to delete this entry? This cannot be undone.',
+            restoreTitle: 'Restore Demo Data',
+            restoreMsg: 'This will replace current entries with the pre-loaded fictional 1-week demo dataset. Continue?',
+            clearTitle: 'Clear My Data',
+            clearMsg: 'Are you sure you want to clear all schedules, check-ins, medications, and questions to start fresh?',
+            savedToast: 'Saved',
+            deletedToast: 'Deleted',
+            restoredToast: 'Demo data restored',
+            clearedToast: 'All data cleared — ready for your own records'
+          }
+        }
+      };
+
+      // Helper to read bilingual demo string or plain user string
+      function localized(val, lang) {
+        if (val && typeof val === 'object') {
+          return val[lang] || val.zh || val.en || '';
+        }
+        return val || '';
+      }
+
+      // Generate realistic fictional 1-week demo dataset anchored to today
+      function createDemoState(lang, disclaimerAck) {
+        const today = offsetDateISO(0);
+        const feelings = {};
+
+        // 7 days: Day -5 was Cycle 3 Chemo; Days -3 and -2 had higher nausea & fatigue, then eased
+        const demoDays = [
+          {
+            offset: -6,
+            nausea: 0, pain: 0, fatigue: 1, appetite: 0, sleep: 0, mood: 0,
+            note: { zh: '化疗前一天，早点休息，提前收拾好了住院小包。', en: 'Day before chemo — rested early and packed my small hospital bag.' }
+          },
+          {
+            offset: -5,
+            nausea: 1, pain: 0, fatigue: 2, appetite: 1, sleep: 1, mood: 1,
+            note: { zh: '完成第 3 周期化疗，下午回家后有点乏力，多喝了温水。', en: 'Completed Cycle 3 chemo. Felt tired in the afternoon, drank plenty of warm water.' }
+          },
+          {
+            offset: -4,
+            nausea: 2, pain: 1, fatigue: 2, appetite: 2, sleep: 1, mood: 1,
+            note: { zh: '化疗后第 1 天，胃口偏淡，少食多餐喝了米汤。', en: 'Day 1 post-chemo. Low appetite, had small portions of warm soup.' }
+          },
+          {
+            offset: -3,
+            nausea: 3, pain: 1, fatigue: 3, appetite: 2, sleep: 2, mood: 2,
+            note: { zh: '化疗后第 2 天，恶心和乏力比较明显，大部分时间在床上休息。', en: 'Day 2 post-chemo. Noticeable nausea and fatigue; rested in bed most of the day.' }
+          },
+          {
+            offset: -2,
+            nausea: 2, pain: 1, fatigue: 3, appetite: 2, sleep: 2, mood: 1,
+            note: { zh: '化疗后第 3 天，上午还是有点累，傍晚家人陪着在客厅慢慢走了 10 分钟。', en: 'Day 3 post-chemo. Still tired in the morning; walked gently in the living room for 10 mins with family.' }
+          },
+          {
+            offset: -1,
+            nausea: 1, pain: 0, fatigue: 1, appetite: 1, sleep: 1, mood: 0,
+            note: { zh: '化疗后第 4 天，恶心明显减轻，晚上睡得比前两天踏实。', en: 'Day 4 post-chemo. Nausea eased noticeably and slept more soundly.' }
+          },
+          {
+            offset: 0,
+            nausea: 0, pain: 0, fatigue: 1, appetite: 1, sleep: 0, mood: 0,
+            note: { zh: '化疗后第 5 天，精神好多了，上午吃了蒸蛋和青菜面。', en: 'Day 5 post-chemo. Feeling much steadier; had steamed egg and noodle soup.' }
+          }
+        ];
+
+        demoDays.forEach(d => {
+          feelings[offsetDateISO(d.offset)] = {
+            nausea: d.nausea,
+            pain: d.pain,
+            fatigue: d.fatigue,
+            appetite: d.appetite,
+            sleep: d.sleep,
+            mood: d.mood,
+            note: d.note
+          };
+        });
+
+        return {
+          lang: lang || 'zh',
+          disclaimerAck: Boolean(disclaimerAck),
+          isDemoData: true,
+          schedules: [
+            {
+              id: 'demo_s1',
+              title: { zh: '第 3 周期化疗（演示）', en: 'Cycle 3 Chemotherapy (Demo)' },
+              type: 'chemo',
+              date: offsetDateISO(-5),
+              time: '09:00',
+              location: { zh: '肿瘤日间病房 2 层（演示）', en: 'Oncology Day Unit, Floor 2 (Demo)' },
+              reminder: '1d',
+              note: { zh: '已完成当日输注并按时回家休息。', en: 'Infusion completed smoothly; rested at home afterward.' },
+              completed: true
+            },
+            {
+              id: 'demo_s2',
+              title: { zh: '整理上次出院小结复印件（演示）', en: 'Organize Discharge Summary Copy (Demo)' },
+              type: 'other',
+              date: offsetDateISO(-1),
+              time: '16:00',
+              location: { zh: '家里书桌', en: 'Home desk' },
+              reminder: 'none',
+              note: { zh: '放进复诊资料袋里，方便明天带去医院。', en: 'Place in follow-up folder for tomorrow’s visit.' },
+              completed: false
+            },
+            {
+              id: 'demo_s3',
+              title: { zh: '药房领取常规辅助药品（演示）', en: 'Pick Up Routine Support Meds (Demo)' },
+              type: 'pharmacy',
+              date: today,
+              time: '14:30',
+              location: { zh: '门诊药房 1 层窗口（演示）', en: 'Outpatient Pharmacy, Floor 1 (Demo)' },
+              reminder: '2h',
+              note: { zh: '带上医保卡与纸质处方单，家人可代取。', en: 'Bring insurance card and prescription slip; family can pick up.' },
+              completed: false
+            },
+            {
+              id: 'demo_s4',
+              title: { zh: '血常规与肝肾功能复查（演示）', en: 'CBC & Routine Lab Follow-up (Demo)' },
+              type: 'followup',
+              date: offsetDateISO(1),
+              time: '08:30',
+              location: { zh: '门诊 3 层检验抽血室（演示）', en: 'Outpatient Lab, Floor 3 (Demo)' },
+              reminder: '1d',
+              note: { zh: '需空腹，带点苏打饼干和温水，抽完血垫一垫。', en: 'Fasting required; bring light crackers and warm water for afterward.' },
+              completed: false
+            },
+            {
+              id: 'demo_s5',
+              title: { zh: '肿瘤科门诊复诊（演示）', en: 'Oncology Clinic Follow-up (Demo)' },
+              type: 'followup',
+              date: offsetDateISO(3),
+              time: '10:00',
+              location: { zh: '肿瘤科门诊 5 号诊室（演示）', en: 'Oncology Clinic Room 5 (Demo)' },
+              reminder: '1d',
+              note: { zh: '带上本周「每日感受」趋势和「问医生清单」。', en: 'Bring this week’s Daily Check-in trend and Questions for Doctor.' },
+              completed: false
+            },
+            {
+              id: 'demo_s6',
+              title: { zh: '放疗定位预约确认（演示）', en: 'Radiation Planning Appointment Check (Demo)' },
+              type: 'radiation',
+              date: offsetDateISO(8),
+              time: '15:00',
+              location: { zh: '放疗中心前台（演示）', en: 'Radiation Center Desk (Demo)' },
+              reminder: '1d',
+              note: { zh: '提前电话确认报到时间。', en: 'Call ahead to confirm check-in time.' },
+              completed: false
+            }
+          ],
+          feelings,
+          meds: [
+            {
+              id: 'demo_m1',
+              name: { zh: '处方止吐药（演示示例）', en: 'Prescribed Anti-Nausea Med (Demo)' },
+              dose: { zh: '按处方剂量（演示）', en: 'As prescribed (Demo)' },
+              time: { zh: '早餐前 07:30', en: '07:30 before breakfast' },
+              note: { zh: '仅作界面演示，实际用药请严格遵医嘱', en: 'Demo entry only — always follow your doctor’s prescription' },
+              takenDates: { [today]: true }
+            },
+            {
+              id: 'demo_m2',
+              name: { zh: '处方护胃片（演示示例）', en: 'Prescribed Stomach Protectant (Demo)' },
+              dose: { zh: '按处方剂量（演示）', en: 'As prescribed (Demo)' },
+              time: { zh: '午餐后 12:30', en: '12:30 after lunch' },
+              note: { zh: '温水送服（演示记录）', en: 'Take with warm water (Demo entry)' },
+              takenDates: { [today]: true }
+            },
+            {
+              id: 'demo_m3',
+              name: { zh: '日常营养补充剂（演示示例）', en: 'Daily Nutrition Supplement (Demo)' },
+              dose: { zh: '按医嘱剂量（演示）', en: 'As advised (Demo)' },
+              time: { zh: '晚餐后 19:00', en: '19:00 after dinner' },
+              note: { zh: '请先与主治医生确认是否需要服用', en: 'Confirm with your care team before taking any supplement' },
+              takenDates: {}
+            }
+          ],
+          questions: [
+            {
+              id: 'demo_q1',
+              text: { zh: '化疗后第 2–3 天恶心和疲劳比较明显，下次周期前有什么可以提前准备的吗？', en: 'Nausea and fatigue were strongest on days 2–3 after chemo. Is there anything we should prepare ahead of the next cycle?' },
+              asked: false
+            },
+            {
+              id: 'demo_q2',
+              text: { zh: '明天的血常规复查结果出来后，哪些指标需要我特别留意并联系诊室？', en: 'After tomorrow’s blood count check, which results should prompt us to contact the clinic?' },
+              asked: false
+            },
+            {
+              id: 'demo_q3',
+              text: { zh: '最近胃口偏淡，日常饮食上有没有需要特别避开的食材？', en: 'My appetite has been lighter recently — are there any specific foods I should avoid during this cycle?' },
+              asked: false
+            },
+            {
+              id: 'demo_q4',
+              text: { zh: '下次复诊当天大概需要预留多长时间，家人是否需要陪同？', en: 'How long should we plan for the next follow-up visit, and should a family member come along?' },
+              asked: true
+            }
+          ],
+          contacts: [
+            {
+              id: 'c1',
+              label: { zh: '主治医院肿瘤科值班电话（演示号码）', en: 'Hospital Oncology Desk (Demo Number)' },
+              phone: '010-0000-0101'
+            },
+            {
+              id: 'c2',
+              label: { zh: '个案管理师 / 随访护士（演示号码）', en: 'Care Coordinator / Nurse (Demo Number)' },
+              phone: '010-0000-0102'
+            },
+            {
+              id: 'c3',
+              label: { zh: '紧急家人联系人（演示号码）', en: 'Emergency Family Contact (Demo Number)' },
+              phone: '138-0000-0000'
+            }
+          ]
+        };
+      }
+
+      function createEmptyState(lang, disclaimerAck) {
+        return {
+          lang: lang || 'zh',
+          disclaimerAck: Boolean(disclaimerAck),
+          isDemoData: false,
+          schedules: [],
+          feelings: {},
+          meds: [],
+          questions: [],
+          contacts: [
+            { id: 'c1', label: { zh: '主治医院 / 肿瘤科电话', en: 'Hospital / Oncology Desk' }, phone: '' },
+            { id: 'c2', label: { zh: '主管医生 / 随访护士', en: 'Care Team / Nurse' }, phone: '' },
+            { id: 'c3', label: { zh: '紧急家人联系人', en: 'Emergency Family Contact' }, phone: '' }
+          ]
+        };
+      }
+
+      // Application State
+      let state = loadStorage();
+      if (!state || !Array.isArray(state.schedules)) {
+        state = createDemoState('zh', false);
+        saveStorage(state);
+      }
+
+      let activeTab = 'schedule';
+      let selectedFeelingDate = offsetDateISO(0);
+      let activeMetrics = new Set(['nausea', 'fatigue', 'pain', 'appetite']);
+      let pendingConfirmAction = null;
+      let toastTimer = null;
+
+      // UI Helpers
+      function t() {
+        return I18N[state.lang] || I18N.zh;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('open');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      }
+
+      function askConfirm(title, message, onConfirm) {
+        document.getElementById('modalConfirmTitle').textContent = title;
+        document.getElementById('modalConfirmMessage').textContent = message;
+        document.getElementById('btnConfirmCancel').textContent = t().common.cancel;
+        document.getElementById('btnConfirmOk').textContent = t().common.confirm;
+        pendingConfirmAction = onConfirm;
+        openModal('modalConfirm');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Persist & Render All
+      function commit() {
+        saveStorage(state);
+        renderAll();
+      }
+
+      function renderAll() {
+        const dict = t();
+        document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+        document.title = dict.docTitle;
+
+        // Demo Banner
+        document.getElementById('demoBannerText').textContent = state.isDemoData ? dict.demoBannerOn : dict.demoBannerOff;
+        document.getElementById('btnRestoreDemoTop').textContent = dict.btnRestoreDemo;
+        document.getElementById('btnClearDataTop').textContent = dict.btnClearData;
+
+        // Header
+        document.getElementById('brandTitle').textContent = dict.brandTitle;
+        document.getElementById('brandSub').textContent = dict.brandSub;
+        document.getElementById('btnLangToggle').textContent = dict.langBtn;
+        document.getElementById('btnSafetyOpen').textContent = dict.safetyBtn;
+
+        // Tabs with badges
+        const today = offsetDateISO(0);
+        const pendingTodaySched = state.schedules.filter(s => !s.completed && s.date <= today).length;
+        const medsNotTaken = state.meds.filter(m => !(m.takenDates && m.takenDates[today])).length;
+        const questionsTodo = state.questions.filter(q => !q.asked).length;
+
+        document.getElementById('tabBtnSchedule').innerHTML = `${escapeHtml(dict.tabs.schedule)} <span class="tab-badge">${pendingTodaySched}</span>`;
+        document.getElementById('tabBtnFeelings').textContent = dict.tabs.feelings;
+        document.getElementById('tabBtnMeds').innerHTML = `${escapeHtml(dict.tabs.meds)} <span class="tab-badge">${medsNotTaken}</span>`;
+        document.getElementById('tabBtnFamily').innerHTML = `${escapeHtml(dict.tabs.family)} <span class="tab-badge">${questionsTodo}</span>`;
+
+        // Footer
+        document.getElementById('footerDisclaimer').textContent = dict.footer.disclaimer;
+        document.getElementById('footerPrivacy').textContent = dict.footer.privacy;
+        document.getElementById('btnOpenWelcomeFooter').textContent = dict.footer.openWelcome;
+        document.getElementById('btnRestoreDemoFooter').textContent = dict.btnRestoreDemo;
+        document.getElementById('btnClearDataFooter').textContent = dict.btnClearData;
+
+        renderOverview();
+        renderScheduleTab();
+        renderFeelingsTab();
+        renderMedsTab();
+        renderFamilyTab();
+        renderSafetyModalStatic();
+        renderWelcomeModalStatic();
+      }
+
+      function renderOverview() {
+        const dict = t();
+        const today = offsetDateISO(0);
+        const todayScheds = state.schedules.filter(s => s.date === today);
+        const todayPending = todayScheds.filter(s => !s.completed).length;
+
+        let schedSub = dict.overview.noScheduleToday;
+        if (todayScheds.length > 0) {
+          schedSub = todayPending === 0 ? dict.overview.allDone : dict.overview.pendingCount(todayPending);
+        }
+
+        const totalMeds = state.meds.length;
+        const doneMeds = state.meds.filter(m => m.takenDates && m.takenDates[today]).length;
+        const hasTodayFeeling = Boolean(state.feelings[today]);
+
+        document.getElementById('overviewGrid').innerHTML = `
+          <div class="overview-card">
+            <div class="overview-label">${escapeHtml(dict.overview.todaySchedule)}</div>
+            <div class="overview-value">${todayScheds.length} ${escapeHtml(dict.overview.itemsUnit)}</div>
+            <div class="overview-sub">${escapeHtml(schedSub)}</div>
+          </div>
+          <div class="overview-card">
+            <div class="overview-label">${escapeHtml(dict.overview.todayMeds)}</div>
+            <div class="overview-value">${doneMeds} / ${totalMeds}</div>
+            <div class="overview-sub">${escapeHtml(dict.overview.medsDoneSub)}</div>
+          </div>
+          <div class="overview-card">
+            <div class="overview-label">${escapeHtml(dict.overview.todayFeeling)}</div>
+            <div class="overview-value">${escapeHtml(hasTodayFeeling ? dict.overview.feelingLogged : dict.overview.feelingNotLogged)}</div>
+            <div class="overview-sub">${escapeHtml(hasTodayFeeling ? dict.overview.feelingSubLogged : dict.overview.feelingSubNot)}</div>
+          </div>
+        `;
+      }
+
+      // ================= TAB 1: SCHEDULE =================
+      function renderScheduleTab() {
+        const dict = t().schedule;
+        document.getElementById('scheduleHeading').textContent = dict.heading;
+        document.getElementById('scheduleDesc').textContent = dict.desc;
+        document.getElementById('btnAddSchedule').textContent = dict.addBtn;
+
+        const container = document.getElementById('scheduleGroups');
+        if (state.schedules.length === 0) {
+          container.innerHTML = `<div class="empty-state">${escapeHtml(dict.emptyAll)}</div>`;
+          return;
+        }
+
+        const today = offsetDateISO(0);
+        const tomorrow = offsetDateISO(1);
+        const weekEnd = offsetDateISO(6);
+
+        const sorted = [...state.schedules].sort((a, b) => {
+          const da = `${a.date} ${a.time || '23:59'}`;
+          const db = `${b.date} ${b.time || '23:59'}`;
+          return da.localeCompare(db);
+        });
+
+        const groups = {
+          overdue: [],
+          today: [],
+          tomorrow: [],
+          thisWeek: [],
+          later: [],
+          completed: []
+        };
+
+        sorted.forEach(item => {
+          if (item.completed) {
+            groups.completed.push(item);
+          } else if (item.date < today) {
+            groups.overdue.push(item);
+          } else if (item.date === today) {
+            groups.today.push(item);
+          } else if (item.date === tomorrow) {
+            groups.tomorrow.push(item);
+          } else if (item.date <= weekEnd) {
+            groups.thisWeek.push(item);
+          } else {
+            groups.later.push(item);
+          }
+        });
+
+        const order = [
+          { key: 'overdue', title: dict.groups.overdue, pill: dict.groups.overdueHint, gentle: true },
+          { key: 'today', title: `${dict.groups.today} (${formatShortDate(today)} ${getWeekdayLabel(today, state.lang)})`, pill: `${groups.today.length}` },
+          { key: 'tomorrow', title: `${dict.groups.tomorrow} (${formatShortDate(tomorrow)} ${getWeekdayLabel(tomorrow, state.lang)})`, pill: `${groups.tomorrow.length}` },
+          { key: 'thisWeek', title: dict.groups.thisWeek, pill: `${groups.thisWeek.length}` },
+          { key: 'later', title: dict.groups.later, pill: `${groups.later.length}` },
+          { key: 'completed', title: dict.groups.completed, pill: `${groups.completed.length}` }
+        ];
+
+        let html = '';
+        order.forEach(g => {
+          const list = groups[g.key];
+          if (list.length === 0) return;
+          html += `
+            <div class="group-block">
+              <h3 class="group-heading">
+                <span>${escapeHtml(g.title)}</span>
+                <span class="group-pill ${g.gentle ? 'gentle' : ''}">${escapeHtml(g.pill)}</span>
+              </h3>
+              <div class="item-list">
+                ${list.map(item => renderScheduleCard(item, g.key === 'overdue')).join('')}
+              </div>
+            </div>
+          `;
+        });
+
+        container.innerHTML = html;
+      }
+
+      function renderScheduleCard(item, isOverdue) {
+        const dict = t().schedule;
+        const title = localized(item.title, state.lang);
+        const loc = localized(item.location, state.lang);
+        const note = localized(item.note, state.lang);
+        const typeLabel = dict.types[item.type] || dict.types.other;
+        const remLabel = item.reminder && item.reminder !== 'none' ? dict.reminders[item.reminder] : '';
+        const dateStr = `${item.date} (${getWeekdayLabel(item.date, state.lang)})`;
+
+        return `
+          <div class="schedule-item ${item.completed ? 'completed' : ''} ${isOverdue ? 'gentle-overdue' : ''}">
+            <div class="item-left">
+              <button type="button" class="check-circle ${item.completed ? 'checked' : ''}"
+                data-action="toggle-sched" data-id="${escapeHtml(item.id)}"
+                aria-label="${escapeHtml(item.completed ? dict.markUndone : dict.markDone)}"
+                title="${escapeHtml(item.completed ? dict.markUndone : dict.markDone)}">
+                ${item.completed ? '✓' : ''}
+              </button>
+              <div class="item-content">
+                <div class="item-top-row">
+                  <span class="type-tag ${escapeHtml(item.type)}">${escapeHtml(typeLabel)}</span>
+                  <h4 class="item-title">${escapeHtml(title)}</h4>
+                </div>
+                <div class="item-meta">
+                  <span>📅 ${escapeHtml(dateStr)}${item.time ? ' ' + escapeHtml(item.time) : ''}</span>
+                  ${loc ? `<span>📍 ${escapeHtml(loc)}</span>` : ''}
+                  ${remLabel ? `<span>🔔 ${escapeHtml(remLabel)}</span>` : ''}
+                </div>
+                ${note ? `<p class="item-note">${escapeHtml(note)}</p>` : ''}
+              </div>
+            </div>
+            <div class="item-actions">
+              <button type="button" class="btn btn-sm btn-outline" data-action="edit-sched" data-id="${escapeHtml(item.id)}">${escapeHtml(dict.edit)}</button>
+              <button type="button" class="btn btn-sm btn-ghost-danger" data-action="del-sched" data-id="${escapeHtml(item.id)}">${escapeHtml(dict.del)}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function openScheduleModal(editItem) {
+        const dict = t().schedule;
+        const common = t().common;
+        document.getElementById('modalScheduleTitle').textContent = editItem ? dict.modalEdit : dict.modalAdd;
+        document.getElementById('lblSchedTitle').textContent = dict.lblTitle;
+        document.getElementById('schedTitle').placeholder = dict.phTitle;
+        document.getElementById('lblSchedType').textContent = dict.lblType;
+        document.getElementById('lblSchedReminder').textContent = dict.lblReminder;
+        document.getElementById('lblSchedDate').textContent = dict.lblDate;
+        document.getElementById('lblSchedTime').textContent = dict.lblTime;
+        document.getElementById('lblSchedLocation').textContent = dict.lblLocation;
+        document.getElementById('schedLocation').placeholder = dict.phLocation;
+        document.getElementById('lblSchedNote').textContent = dict.lblNote;
+        document.getElementById('schedNote').placeholder = dict.phNote;
+        document.getElementById('btnSchedCancel').textContent = common.cancel;
+        document.getElementById('btnSchedSave').textContent = common.save;
+
+        const typeSel = document.getElementById('schedType');
+        typeSel.innerHTML = Object.keys(dict.types)
+          .map(k => `<option value="${k}">${escapeHtml(dict.types[k])}</option>`).join('');
+
+        const remSel = document.getElementById('schedReminder');
+        remSel.innerHTML = Object.keys(dict.reminders)
+          .map(k => `<option value="${k}">${escapeHtml(dict.reminders[k])}</option>`).join('');
+
+        if (editItem) {
+          document.getElementById('schedId').value = editItem.id;
+          document.getElementById('schedTitle').value = localized(editItem.title, state.lang);
+          typeSel.value = editItem.type || 'followup';
+          remSel.value = editItem.reminder || 'none';
+          document.getElementById('schedDate').value = editItem.date || offsetDateISO(0);
+          document.getElementById('schedTime').value = editItem.time || '';
+          document.getElementById('schedLocation').value = localized(editItem.location, state.lang);
+          document.getElementById('schedNote').value = localized(editItem.note, state.lang);
+        } else {
+          document.getElementById('schedId').value = '';
+          document.getElementById('schedTitle').value = '';
+          typeSel.value = 'followup';
+          remSel.value = '1d';
+          document.getElementById('schedDate').value = offsetDateISO(0);
+          document.getElementById('schedTime').value = '09:00';
+          document.getElementById('schedLocation').value = '';
+          document.getElementById('schedNote').value = '';
+        }
+
+        openModal('modalSchedule');
+      }
+
+      // ================= TAB 2: DAILY FEELINGS =================
+      let draftFeeling = null;
+
+      function loadFeelingDraft(dateISO) {
+        selectedFeelingDate = dateISO;
+        const existing = state.feelings[dateISO];
+        if (existing) {
+          draftFeeling = {
+            nausea: existing.nausea ?? 0,
+            pain: existing.pain ?? 0,
+            fatigue: existing.fatigue ?? 0,
+            appetite: existing.appetite ?? 0,
+            sleep: existing.sleep ?? 0,
+            mood: existing.mood ?? 0,
+            note: localized(existing.note, state.lang)
+          };
+        } else {
+          draftFeeling = { nausea: 0, pain: 0, fatigue: 0, appetite: 0, sleep: 0, mood: 0, note: '' };
+        }
+      }
+
+      function renderFeelingsTab() {
+        const dict = t().feelings;
+        document.getElementById('feelingsHeading').textContent = dict.heading;
+        document.getElementById('feelingsDesc').textContent = dict.desc;
+        document.getElementById('feelingsNotice').textContent = dict.notice;
+        document.getElementById('feelingsFormTitle').textContent = dict.formTitle;
+        document.getElementById('feelingNoteLabel').textContent = dict.noteLabel;
+        document.getElementById('feelingNoteInput').placeholder = dict.notePh;
+        document.getElementById('btnSaveFeeling').textContent = dict.saveBtn;
+        document.getElementById('trendTitle').textContent = dict.trendTitle;
+
+        if (!draftFeeling) {
+          loadFeelingDraft(selectedFeelingDate);
+        }
+
+        const dateInput = document.getElementById('feelingDateInput');
+        dateInput.value = selectedFeelingDate;
+
+        // 7-day quick strip
+        const last7 = getLast7DaysISO();
+        const today = offsetDateISO(0);
+        document.getElementById('feelingDateStrip').innerHTML = last7.map(iso => {
+          const isLogged = Boolean(state.feelings[iso]);
+          const isActive = iso === selectedFeelingDate;
+          const label = iso === today ? dict.todayTag : getWeekdayLabel(iso, state.lang);
+          return `
+            <button type="button" class="date-chip ${isActive ? 'active' : ''}" data-action="pick-feeling-date" data-date="${iso}">
+              <span>${escapeHtml(formatShortDate(iso))}</span>
+              <span style="font-size:12px; opacity:0.85;">${escapeHtml(label)}</span>
+              ${isLogged ? '<span class="dot-logged" aria-hidden="true"></span>' : '<span style="height:6px;margin-top:3px;"></span>'}
+            </button>
+          `;
+        }).join('');
+
+        // 6 dimensions scale
+        const keys = ['nausea', 'pain', 'fatigue', 'appetite', 'sleep', 'mood'];
+        document.getElementById('feelingsGrid').innerHTML = keys.map(k => {
+          const meta = dict.metrics[k];
+          const val = draftFeeling[k];
+          return `
+            <div class="feeling-row">
+              <div class="feeling-label">
+                <span>${escapeHtml(meta.name)}</span>
+                <span style="font-size:14px; color:var(--text-muted);">${val} · ${escapeHtml(meta.labels[val])}</span>
+              </div>
+              <div class="scale-group" role="group" aria-label="${escapeHtml(meta.name)}">
+                ${[0, 1, 2, 3].map(score => `
+                  <button type="button" class="scale-btn ${val === score ? 'selected-' + score : ''}"
+                    data-action="set-feeling-score" data-metric="${k}" data-score="${score}">
+                    <span class="num">${score}</span>
+                    <span>${escapeHtml(meta.labels[score])}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('feelingNoteInput').value = draftFeeling.note || '';
+
+        // Metric toggles for chart
+        document.getElementById('metricToggles').innerHTML = keys.map(k => {
+          const meta = dict.metrics[k];
+          const isActive = activeMetrics.has(k);
+          return `
+            <button type="button" class="metric-pill ${isActive ? 'active' : ''}"
+              data-action="toggle-metric" data-metric="${k}" aria-pressed="${isActive}">
+              <span class="metric-swatch" style="background:${meta.color}; opacity:${isActive ? 1 : 0.35};"></span>
+              <span>${escapeHtml(meta.name)}</span>
+            </button>
+          `;
+        }).join('');
+
+        renderTrendChart(last7);
+      }
+
+      function renderTrendChart(days) {
+        const dict = t().feelings;
+        const wrap = document.getElementById('trendChartWrap');
+        const caption = document.getElementById('trendCaption');
+
+        const W = 680, H = 250;
+        const padL = 86, padR = 26, padT = 24, padB = 42;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const xFor = (i) => padL + (plotW / (days.length - 1)) * i;
+        const yFor = (val) => padT + plotH - (val / 3) * plotH;
+
+        let svg = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(dict.trendTitle)}">`;
+
+        // Horizontal grid & Y labels
+        for (let level = 0; level <= 3; level++) {
+          const y = yFor(level);
+          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E6DDD0" stroke-width="1" stroke-dasharray="${level === 0 ? '' : '4 4'}" />`;
+          svg += `<text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-size="12" fill="#535C56">${escapeHtml(dict.yAxis[level])}</text>`;
+        }
+
+        // X labels
+        days.forEach((iso, i) => {
+          const x = xFor(i);
+          svg += `<text x="${x}" y="${H - 14}" text-anchor="middle" font-size="12" fill="#535C56">${escapeHtml(formatShortDate(iso))}</text>`;
+        });
+
+        // Lines & dots for active metrics
+        const keys = ['nausea', 'pain', 'fatigue', 'appetite', 'sleep', 'mood'];
+        const activeKeys = keys.filter(k => activeMetrics.has(k));
+
+        activeKeys.forEach((k, idx) => {
+          const color = dict.metrics[k].color;
+          const pts = [];
+          // Slight vertical jitter (-2 to +2px) if multiple lines overlap on same integer
+          const jitter = (idx - (activeKeys.length - 1) / 2) * 2.2;
+
+          days.forEach((iso, i) => {
+            const rec = state.feelings[iso];
+            if (rec && typeof rec[k] === 'number') {
+              pts.push({ x: xFor(i), y: yFor(rec[k]) + jitter, val: rec[k], iso });
+            }
+          });
+
+          if (pts.length >= 2) {
+            const dAttr = pts.map((p, idxP) => `${idxP === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+            svg += `<path d="${dAttr}" fill="none" stroke="${color}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />`;
+          }
+
+          pts.forEach(p => {
+            svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="${color}" stroke="#FFFFFF" stroke-width="1.8">
+              <title>${escapeHtml(formatShortDate(p.iso))} ${escapeHtml(dict.metrics[k].name)}: ${p.val} (${escapeHtml(dict.metrics[k].labels[p.val])})</title>
+            </circle>`;
+          });
+        });
+
+        svg += `</svg>`;
+        wrap.innerHTML = svg;
+
+        // Calm factual caption
+        caption.textContent = buildTrendSummarySentence(days);
+      }
+
+      function buildTrendSummarySentence(days) {
+        const dict = t().feelings;
+        const keys = ['nausea', 'pain', 'fatigue', 'appetite', 'sleep', 'mood'];
+        const loggedDays = days.filter(iso => Boolean(state.feelings[iso]));
+        if (loggedDays.length === 0) return dict.noDataCaption;
+
+        let maxScore = 0;
+        let peakDate = loggedDays[0];
+        let peakMetrics = [];
+
+        loggedDays.forEach(iso => {
+          const rec = state.feelings[iso];
+          keys.forEach(k => {
+            const v = rec[k] || 0;
+            if (v > maxScore) {
+              maxScore = v;
+              peakDate = iso;
+              peakMetrics = [dict.metrics[k].name];
+            } else if (v === maxScore && iso === peakDate && !peakMetrics.includes(dict.metrics[k].name)) {
+              peakMetrics.push(dict.metrics[k].name);
+            }
+          });
+        });
+
+        if (maxScore <= 1) {
+          return dict.trendCalmFn(loggedDays.length);
+        }
+
+        const latestISO = loggedDays[loggedDays.length - 1];
+        const latestRec = state.feelings[latestISO];
+        const latestMax = Math.max(...keys.map(k => latestRec[k] || 0));
+        const sep = state.lang === 'zh' ? '、' : ', ';
+        let latestSummary = '';
+        if (state.lang === 'zh') {
+          latestSummary = latestMax <= 1
+            ? `最近一次记录（${formatShortDate(latestISO)}）各项已回落至 0–1 级。`
+            : `最近一次记录（${formatShortDate(latestISO)}）最高为 ${latestMax} 级。`;
+        } else {
+          latestSummary = latestMax <= 1
+            ? `on the latest check-in (${formatShortDate(latestISO)}), all ratings eased to 0–1.`
+            : `on the latest check-in (${formatShortDate(latestISO)}), the highest rating was ${latestMax}/3.`;
+        }
+
+        return dict.trendCaptionFn(loggedDays.length, formatShortDate(peakDate), peakMetrics.join(sep), latestSummary);
+      }
+
+      // ================= TAB 3: MEDICATIONS =================
+      function renderMedsTab() {
+        const dict = t().meds;
+        document.getElementById('medsHeading').textContent = dict.heading;
+        document.getElementById('medsDesc').textContent = dict.desc;
+        document.getElementById('btnAddMed').textContent = dict.addBtn;
+        document.getElementById('medsDisclaimerBanner').textContent = dict.disclaimer;
+
+        const today = offsetDateISO(0);
+        const total = state.meds.length;
+        const done = state.meds.filter(m => m.takenDates && m.takenDates[today]).length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+        document.getElementById('medsProgressCard').innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; font-weight:700;">
+            <span>${escapeHtml(dict.progressTitle(done, total))}</span>
+            <span style="color:var(--primary);">${pct}%</span>
+          </div>
+          <div class="progress-bar-wrap" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar-fill" style="width:${pct}%;"></div>
+          </div>
+        `;
+
+        const listEl = document.getElementById('medsList');
+        if (total === 0) {
+          listEl.innerHTML = `<div class="empty-state">${escapeHtml(dict.empty)}</div>`;
+          return;
+        }
+
+        listEl.innerHTML = state.meds.map(m => {
+          const isTaken = Boolean(m.takenDates && m.takenDates[today]);
+          const name = localized(m.name, state.lang);
+          const dose = localized(m.dose, state.lang);
+          const time = localized(m.time, state.lang);
+          const note = localized(m.note, state.lang);
+          return `
+            <div class="schedule-item ${isTaken ? 'completed' : ''}">
+              <div class="item-left">
+                <button type="button" class="check-circle ${isTaken ? 'checked' : ''}"
+                  data-action="toggle-med" data-id="${escapeHtml(m.id)}"
+                  aria-label="${escapeHtml(isTaken ? dict.taken : dict.notTaken)}">
+                  ${isTaken ? '✓' : ''}
+                </button>
+                <div class="item-content">
+                  <div class="item-top-row">
+                    <h4 class="item-title">${escapeHtml(name)}</h4>
+                    <span class="type-tag ${isTaken ? 'followup' : 'pharmacy'}">${escapeHtml(isTaken ? dict.taken : dict.notTaken)}</span>
+                  </div>
+                  <div class="item-meta">
+                    <span>💊 ${escapeHtml(dose)}</span>
+                    <span>🕒 ${escapeHtml(time)}</span>
+                  </div>
+                  ${note ? `<p class="item-note">${escapeHtml(note)}</p>` : ''}
+                </div>
+              </div>
+              <div class="item-actions">
+                <button type="button" class="btn btn-sm btn-outline" data-action="edit-med" data-id="${escapeHtml(m.id)}">${escapeHtml(dict.edit)}</button>
+                <button type="button" class="btn btn-sm btn-ghost-danger" data-action="del-med" data-id="${escapeHtml(m.id)}">${escapeHtml(dict.del)}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openMedModal(editItem) {
+        const dict = t().meds;
+        const common = t().common;
+        document.getElementById('modalMedTitle').textContent = editItem ? dict.modalEdit : dict.modalAdd;
+        document.getElementById('modalMedNotice').textContent = dict.disclaimer;
+        document.getElementById('lblMedName').textContent = dict.lblName;
+        document.getElementById('medName').placeholder = dict.phName;
+        document.getElementById('lblMedDose').textContent = dict.lblDose;
+        document.getElementById('medDose').placeholder = dict.phDose;
+        document.getElementById('lblMedTime').textContent = dict.lblTime;
+        document.getElementById('medTime').placeholder = dict.phTime;
+        document.getElementById('lblMedNote').textContent = dict.lblNote;
+        document.getElementById('medNote').placeholder = dict.phNote;
+        document.getElementById('btnMedCancel').textContent = common.cancel;
+        document.getElementById('btnMedSave').textContent = common.save;
+
+        if (editItem) {
+          document.getElementById('medId').value = editItem.id;
+          document.getElementById('medName').value = localized(editItem.name, state.lang);
+          document.getElementById('medDose').value = localized(editItem.dose, state.lang);
+          document.getElementById('medTime').value = localized(editItem.time, state.lang);
+          document.getElementById('medNote').value = localized(editItem.note, state.lang);
+        } else {
+          document.getElementById('medId').value = '';
+          document.getElementById('medName').value = '';
+          document.getElementById('medDose').value = '';
+          document.getElementById('medTime').value = '';
+          document.getElementById('medNote').value = '';
+        }
+        openModal('modalMed');
+      }
+
+      // ================= TAB 4: DOCTOR QUESTIONS & FAMILY SUMMARY =================
+      function renderFamilyTab() {
+        const dict = t().family;
+        document.getElementById('familyHeading').textContent = dict.heading;
+        document.getElementById('familyDesc').textContent = dict.desc;
+        document.getElementById('questionsCardTitle').textContent = dict.questionsTitle;
+        document.getElementById('questionInput').placeholder = dict.questionPh;
+        document.getElementById('btnAddQuestion').textContent = dict.addQuestionBtn;
+        document.getElementById('summaryCardTitle').textContent = dict.summaryTitle;
+        document.getElementById('btnRefreshSummary').textContent = dict.refreshBtn;
+        document.getElementById('summaryHint').textContent = dict.summaryHint;
+        document.getElementById('btnCopySummary').textContent = dict.copyBtn;
+        document.getElementById('btnPrintSummary').textContent = dict.printBtn;
+
+        const todo = state.questions.filter(q => !q.asked).length;
+        const done = state.questions.filter(q => q.asked).length;
+        document.getElementById('questionsCountPill').textContent = dict.questionsCount(todo, done);
+
+        const qListEl = document.getElementById('questionsList');
+        if (state.questions.length === 0) {
+          qListEl.innerHTML = `<div class="empty-state">${escapeHtml(dict.emptyQuestions)}</div>`;
+        } else {
+          qListEl.innerHTML = state.questions.map(q => {
+            const text = localized(q.text, state.lang);
+            return `
+              <div class="schedule-item ${q.asked ? 'completed' : ''}" style="padding:12px 14px;">
+                <div class="item-left">
+                  <button type="button" class="check-circle ${q.asked ? 'checked' : ''}"
+                    data-action="toggle-question" data-id="${escapeHtml(q.id)}"
+                    aria-label="Toggle asked">
+                    ${q.asked ? '✓' : ''}
+                  </button>
+                  <div class="item-content">
+                    <div class="item-title" style="font-size:16px; font-weight:500;">${escapeHtml(text)}</div>
+                  </div>
+                </div>
+                <div class="item-actions">
+                  <button type="button" class="btn btn-sm btn-ghost-danger" data-action="del-question" data-id="${escapeHtml(q.id)}">${escapeHtml(t().schedule.del)}</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const summaryText = generateFamilySummaryText();
+        document.getElementById('summaryPreview').textContent = summaryText;
+        document.getElementById('printSummaryArea').textContent = summaryText;
+      }
+
+      function generateFamilySummaryText() {
+        const lang = state.lang;
+        const today = offsetDateISO(0);
+        const weekStart = offsetDateISO(-6);
+        const weekEnd = offsetDateISO(6);
+        const last7 = getLast7DaysISO();
+
+        const completedRecent = state.schedules
+          .filter(s => s.completed && s.date >= weekStart)
+          .sort((a, b) => a.date.localeCompare(b.date));
+
+        const upcomingWeek = state.schedules
+          .filter(s => !s.completed && s.date >= today && s.date <= weekEnd)
+          .sort((a, b) => a.date.localeCompare(b.date));
+
+        const nextFollowup = state.schedules
+          .filter(s => !s.completed && s.date >= today && s.type === 'followup')
+          .sort((a, b) => a.date.localeCompare(b.date))[0];
+
+        const doneMeds = state.meds.filter(m => m.takenDates && m.takenDates[today]).length;
+        const totalMeds = state.meds.length;
+        const openQuestions = state.questions.filter(q => !q.asked);
+        const trendSentence = buildTrendSummarySentence(last7);
+
+        if (lang === 'zh') {
+          const lines = [];
+          lines.push(`【陪伴日历 CareDay · 家人共享摘要】`);
+          lines.push(`整理日期：${today}（${getWeekdayLabel(today, 'zh')}）${state.isDemoData ? '  [演示数据，非真实患者]' : ''}`);
+          lines.push('');
+          lines.push(`1. 最近 7 天感受记录趋势`);
+          lines.push(`   ${trendSentence}`);
+          lines.push('');
+          lines.push(`2. 本周即将进行的日程`);
+          if (upcomingWeek.length === 0) {
+            lines.push(`   - 本周暂无待办治疗日程`);
+          } else {
+            upcomingWeek.forEach(s => {
+              const loc = localized(s.location, 'zh');
+              lines.push(`   - ${s.date}${s.time ? ' ' + s.time : ''}｜${localized(s.title, 'zh')}${loc ? '（' + loc + '）' : ''}`);
+            });
+          }
+          lines.push('');
+          lines.push(`3. 近期已完成事项`);
+          if (completedRecent.length === 0) {
+            lines.push(`   - 近期暂无已标记完成事项`);
+          } else {
+            completedRecent.forEach(s => {
+              lines.push(`   - [已完成] ${s.date}｜${localized(s.title, 'zh')}`);
+            });
+          }
+          lines.push('');
+          lines.push(`4. 下次复诊时间`);
+          if (nextFollowup) {
+            const loc = localized(nextFollowup.location, 'zh');
+            lines.push(`   ${nextFollowup.date}${nextFollowup.time ? ' ' + nextFollowup.time : ''} · ${localized(nextFollowup.title, 'zh')}${loc ? '（' + loc + '）' : ''}`);
+          } else {
+            lines.push(`   暂未登记下次复诊安排`);
+          }
+          lines.push('');
+          lines.push(`5. 今日吃药记录与待问医生问题`);
+          lines.push(`   - 今日吃药已勾选：${doneMeds} / ${totalMeds} 项（用药请遵医嘱）`);
+          lines.push(`   - 复诊待问清单：共 ${openQuestions.length} 个问题`);
+          openQuestions.slice(0, 3).forEach((q, i) => {
+            lines.push(`     ${i + 1}) ${localized(q.text, 'zh')}`);
+          });
+          lines.push('');
+          lines.push(`注：本摘要仅用于日常记录与家人沟通，不含任何医疗诊断或治疗结论；如有身体明显不适，请直接联系治疗团队或就医。`);
+          return lines.join('\n');
+        } else {
+          const lines = [];
+          lines.push(`[CareDay · Weekly Family Summary]`);
+          lines.push(`Date: ${today} (${getWeekdayLabel(today, 'en')})${state.isDemoData ? '  [Demo Data — Not a Real Patient]' : ''}`);
+          lines.push('');
+          lines.push(`1. Last 7 Days Subjective Check-in Trend`);
+          lines.push(`   ${trendSentence}`);
+          lines.push('');
+          lines.push(`2. Upcoming Schedule This Week`);
+          if (upcomingWeek.length === 0) {
+            lines.push(`   - No upcoming events scheduled this week`);
+          } else {
+            upcomingWeek.forEach(s => {
+              const loc = localized(s.location, 'en');
+              lines.push(`   - ${s.date}${s.time ? ' ' + s.time : ''} | ${localized(s.title, 'en')}${loc ? ' (' + loc + ')' : ''}`);
+            });
+          }
+          lines.push('');
+          lines.push(`3. Recently Completed`);
+          if (completedRecent.length === 0) {
+            lines.push(`   - No recently completed events recorded`);
+          } else {
+            completedRecent.forEach(s => {
+              lines.push(`   - [Done] ${s.date} | ${localized(s.title, 'en')}`);
+            });
+          }
+          lines.push('');
+          lines.push(`4. Next Follow-up Visit`);
+          if (nextFollowup) {
+            const loc = localized(nextFollowup.location, 'en');
+            lines.push(`   ${nextFollowup.date}${nextFollowup.time ? ' ' + nextFollowup.time : ''} · ${localized(nextFollowup.title, 'en')}${loc ? ' (' + loc + ')' : ''}`);
+          } else {
+            lines.push(`   No follow-up visit scheduled yet`);
+          }
+          lines.push('');
+          lines.push(`5. Today's Medication Log & Questions for Doctor`);
+          lines.push(`   - Medications checked off today: ${doneMeds} / ${totalMeds} (follow doctor's instructions)`);
+          lines.push(`   - Open questions for next visit: ${openQuestions.length}`);
+          openQuestions.slice(0, 3).forEach((q, i) => {
+            lines.push(`     ${i + 1}) ${localized(q.text, 'en')}`);
+          });
+          lines.push('');
+          lines.push(`Note: This summary compiles daily logs for family communication only and contains no medical diagnosis or treatment conclusions. Contact your care team for any concerning symptoms.`);
+          return lines.join('\n');
+        }
+      }
+
+      // ================= SAFETY MODAL =================
+      function renderSafetyModalStatic() {
+        const dict = t().safety;
+        document.getElementById('modalSafetyTitle').textContent = dict.title;
+        document.getElementById('safetyIntro').textContent = dict.intro;
+        document.getElementById('safetyAlertTitle').textContent = dict.alertTitle;
+        document.getElementById('safetyAlertDesc').textContent = dict.alertDesc;
+        document.getElementById('safetyContactsHeading').textContent = dict.contactsHeading;
+        document.getElementById('btnToggleEditContacts').textContent = dict.editContacts;
+        document.getElementById('btnSaveContacts').textContent = dict.saveContacts;
+        document.getElementById('btnCancelContacts').textContent = dict.cancelContacts;
+        document.getElementById('btnSafetyClose').textContent = dict.closeBtn;
+
+        document.getElementById('safetyCheckList').innerHTML = dict.signs.map((text, idx) => `
+          <label class="safety-option">
+            <input type="checkbox" name="safetySign" value="${idx}" />
+            <span>${escapeHtml(text)}</span>
+          </label>
+        `).join('');
+
+        renderSafetyContacts();
+      }
+
+      function renderSafetyContacts() {
+        const dict = t().safety;
+        const viewEl = document.getElementById('safetyContactsView');
+        viewEl.innerHTML = state.contacts.map(c => {
+          const label = localized(c.label, state.lang);
+          const phone = c.phone || '';
+          const telHref = phone.replace(/[^\d+]/g, '');
+          return `
+            <div class="contact-card">
+              <div>
+                <div style="font-weight:700;">${escapeHtml(label)}</div>
+                <div style="font-size:15px; color:var(--text-muted);">${escapeHtml(phone || (state.lang === 'zh' ? '尚未填写号码（点击右上角编辑）' : 'Not set yet (click Edit Numbers)'))}</div>
+              </div>
+              ${telHref ? `<a class="contact-phone-link" href="tel:${escapeHtml(telHref)}">📞 ${escapeHtml(dict.callBtn)}</a>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openEditContactsForm() {
+        const dict = t().safety;
+        const inputsWrap = document.getElementById('safetyContactsInputs');
+        inputsWrap.innerHTML = state.contacts.map((c, idx) => `
+          <div class="form-grid" style="margin-bottom:8px;">
+            <div class="form-field" style="margin-bottom:0;">
+              <input type="text" class="form-input" data-contact-label="${idx}" value="${escapeHtml(localized(c.label, state.lang))}" placeholder="${escapeHtml(dict.contactLabelPh)}" />
+            </div>
+            <div class="form-field" style="margin-bottom:0;">
+              <input type="tel" class="form-input" data-contact-phone="${idx}" value="${escapeHtml(c.phone || '')}" placeholder="${escapeHtml(dict.contactPhonePh)}" />
+            </div>
+          </div>
+        `).join('');
+        document.getElementById('safetyContactsView').style.display = 'none';
+        document.getElementById('safetyContactsForm').style.display = 'block';
+      }
+
+      function closeEditContactsForm() {
+        document.getElementById('safetyContactsForm').style.display = 'none';
+        document.getElementById('safetyContactsView').style.display = 'block';
+      }
+
+      // ================= WELCOME MODAL =================
+      function renderWelcomeModalStatic() {
+        const dict = t().welcome;
+        document.getElementById('modalWelcomeTitle').textContent = dict.title;
+        document.getElementById('welcomeBody1').textContent = dict.body1;
+        document.getElementById('welcomeDisclaimerBox').textContent = dict.disclaimer;
+        document.getElementById('welcomeBody2').textContent = dict.body2;
+        document.getElementById('btnWelcomeAck').textContent = dict.ackBtn;
+      }
+
+      // ================= COPY HELPER =================
+      function copyTextWithFallback(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast(t().family.copiedToast);
+          }).catch(() => {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          const ok = document.execCommand('copy');
+          showToast(ok ? t().family.copiedToast : t().family.copyFailToast);
+        } catch (e) {
+          showToast(t().family.copyFailToast);
+        }
+        document.body.removeChild(ta);
+      }
+
+      // ================= EVENT LISTENERS =================
+      // Tab switching
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          activeTab = target;
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            const isAct = b.getAttribute('data-tab') === target;
+            b.classList.toggle('active', isAct);
+            b.setAttribute('aria-selected', String(isAct));
+          });
+          document.querySelectorAll('.tab-panel').forEach(p => {
+            p.classList.toggle('active', p.id === `panel-${target}`);
+          });
+          if (target === 'family') {
+            renderFamilyTab();
+          }
+        });
+      });
+
+      // Language toggle
+      document.getElementById('btnLangToggle').addEventListener('click', () => {
+        state.lang = state.lang === 'zh' ? 'en' : 'zh';
+        loadFeelingDraft(selectedFeelingDate);
+        commit();
+      });
+
+      // Safety modal open
+      document.getElementById('btnSafetyOpen').addEventListener('click', () => {
+        closeEditContactsForm();
+        renderSafetyModalStatic();
+        openModal('modalSafety');
+      });
+
+      document.getElementById('btnToggleEditContacts').addEventListener('click', () => {
+        const form = document.getElementById('safetyContactsForm');
+        if (form.style.display === 'none') {
+          openEditContactsForm();
+        } else {
+          closeEditContactsForm();
+        }
+      });
+
+      document.getElementById('btnCancelContacts').addEventListener('click', closeEditContactsForm);
+
+      document.getElementById('safetyContactsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.contacts = state.contacts.map((c, idx) => {
+          const labelInput = document.querySelector(`[data-contact-label="${idx}"]`);
+          const phoneInput = document.querySelector(`[data-contact-phone="${idx}"]`);
+          return {
+            id: c.id,
+            label: labelInput ? labelInput.value.trim() || localized(c.label, state.lang) : c.label,
+            phone: phoneInput ? phoneInput.value.trim() : ''
+          };
+        });
+        closeEditContactsForm();
+        commit();
+        showToast(t().common.savedToast);
+      });
+
+      // Restore / Clear demo data buttons
+      function handleRestoreDemo() {
+        const c = t().common;
+        askConfirm(c.restoreTitle, c.restoreMsg, () => {
+          state = createDemoState(state.lang, true);
+          loadFeelingDraft(offsetDateISO(0));
+          commit();
+          showToast(c.restoredToast);
+        });
+      }
+
+      function handleClearData() {
+        const c = t().common;
+        askConfirm(c.clearTitle, c.clearMsg, () => {
+          state = createEmptyState(state.lang, true);
+          loadFeelingDraft(offsetDateISO(0));
+          commit();
+          showToast(c.clearedToast);
+        });
+      }
+
+      document.getElementById('btnRestoreDemoTop').addEventListener('click', handleRestoreDemo);
+      document.getElementById('btnRestoreDemoFooter').addEventListener('click', handleRestoreDemo);
+      document.getElementById('btnClearDataTop').addEventListener('click', handleClearData);
+      document.getElementById('btnClearDataFooter').addEventListener('click', handleClearData);
+
+      // Welcome modal
+      document.getElementById('btnWelcomeAck').addEventListener('click', () => {
+        state.disclaimerAck = true;
+        saveStorage(state);
+        closeModal('modalWelcome');
+      });
+
+      document.getElementById('btnOpenWelcomeFooter').addEventListener('click', () => {
+        renderWelcomeModalStatic();
+        openModal('modalWelcome');
+      });
+
+      // Confirm modal OK
+      document.getElementById('btnConfirmOk').addEventListener('click', () => {
+        closeModal('modalConfirm');
+        if (typeof pendingConfirmAction === 'function') {
+          const fn = pendingConfirmAction;
+          pendingConfirmAction = null;
+          fn();
+        }
+      });
+
+      // Generic modal close buttons & backdrop click
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop && backdrop.id !== 'modalWelcome') {
+            backdrop.classList.remove('open');
+          }
+        });
+      });
+
+      // Schedule add/edit form
+      document.getElementById('btnAddSchedule').addEventListener('click', () => openScheduleModal(null));
+      document.getElementById('scheduleForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('schedId').value;
+        const title = document.getElementById('schedTitle').value.trim();
+        const type = document.getElementById('schedType').value;
+        const reminder = document.getElementById('schedReminder').value;
+        const date = document.getElementById('schedDate').value;
+        const time = document.getElementById('schedTime').value;
+        const location = document.getElementById('schedLocation').value.trim();
+        const note = document.getElementById('schedNote').value.trim();
+        if (!title || !date) return;
+
+        if (id) {
+          const idx = state.schedules.findIndex(s => s.id === id);
+          if (idx >= 0) {
+            state.schedules[idx] = {
+              ...state.schedules[idx],
+              title, type, reminder, date, time, location, note
+            };
+          }
+        } else {
+          state.schedules.push({
+            id: genId('s'),
+            title, type, reminder, date, time, location, note,
+            completed: false
+          });
+        }
+        closeModal('modalSchedule');
+        commit();
+        showToast(t().common.savedToast);
+      });
+
+      // Meds add/edit form
+      document.getElementById('btnAddMed').addEventListener('click', () => openMedModal(null));
+      document.getElementById('medForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('medId').value;
+        const name = document.getElementById('medName').value.trim();
+        const dose = document.getElementById('medDose').value.trim();
+        const time = document.getElementById('medTime').value.trim();
+        const note = document.getElementById('medNote').value.trim();
+        if (!name || !dose || !time) return;
+
+        if (id) {
+          const idx = state.meds.findIndex(m => m.id === id);
+          if (idx >= 0) {
+            state.meds[idx] = { ...state.meds[idx], name, dose, time, note };
+          }
+        } else {
+          state.meds.push({
+            id: genId('m'),
+            name, dose, time, note,
+            takenDates: {}
+          });
+        }
+        closeModal('modalMed');
+        commit();
+        showToast(t().common.savedToast);
+      });
+
+      // Feelings date picker & save
+      document.getElementById('feelingDateInput').addEventListener('change', (e) => {
+        if (e.target.value) {
+          loadFeelingDraft(e.target.value);
+          renderFeelingsTab();
+        }
+      });
+
+      document.getElementById('feelingNoteInput').addEventListener('input', (e) => {
+        if (draftFeeling) draftFeeling.note = e.target.value;
+      });
+
+      document.getElementById('btnSaveFeeling').addEventListener('click', () => {
+        if (!draftFeeling) return;
+        state.feelings[selectedFeelingDate] = {
+          nausea: draftFeeling.nausea,
+          pain: draftFeeling.pain,
+          fatigue: draftFeeling.fatigue,
+          appetite: draftFeeling.appetite,
+          sleep: draftFeeling.sleep,
+          mood: draftFeeling.mood,
+          note: (draftFeeling.note || '').trim()
+        };
+        commit();
+        showToast(t().common.savedToast);
+      });
+
+      // Questions add form
+      document.getElementById('questionAddForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('questionInput');
+        const text = input.value.trim();
+        if (!text) return;
+        state.questions.unshift({
+          id: genId('q'),
+          text,
+          asked: false
+        });
+        input.value = '';
+        commit();
+        showToast(t().common.savedToast);
+      });
+
+      // Family summary buttons
+      document.getElementById('btnRefreshSummary').addEventListener('click', () => {
+        renderFamilyTab();
+        showToast(t().common.savedToast);
+      });
+
+      document.getElementById('btnCopySummary').addEventListener('click', () => {
+        const text = generateFamilySummaryText();
+        copyTextWithFallback(text);
+      });
+
+      document.getElementById('btnPrintSummary').addEventListener('click', () => {
+        document.getElementById('printSummaryArea').textContent = generateFamilySummaryText();
+        window.print();
+      });
+
+      // Delegated clicks inside main
+      document.querySelector('main').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+
+        if (action === 'toggle-sched') {
+          const item = state.schedules.find(s => s.id === id);
+          if (item) {
+            item.completed = !item.completed;
+            commit();
+          }
+        } else if (action === 'edit-sched') {
+          const item = state.schedules.find(s => s.id === id);
+          if (item) openScheduleModal(item);
+        } else if (action === 'del-sched') {
+          const c = t().common;
+          askConfirm(c.deleteTitle, c.deleteMsg, () => {
+            state.schedules = state.schedules.filter(s => s.id !== id);
+            commit();
+            showToast(c.deletedToast);
+          });
+        } else if (action === 'pick-feeling-date') {
+          const dt = btn.getAttribute('data-date');
+          if (dt) {
+            loadFeelingDraft(dt);
+            renderFeelingsTab();
+          }
+        } else if (action === 'set-feeling-score') {
+          const metric = btn.getAttribute('data-metric');
+          const score = Number(btn.getAttribute('data-score'));
+          if (draftFeeling && metric) {
+            draftFeeling[metric] = score;
+            renderFeelingsTab();
+          }
+        } else if (action === 'toggle-metric') {
+          const metric = btn.getAttribute('data-metric');
+          if (activeMetrics.has(metric)) {
+            if (activeMetrics.size > 1) activeMetrics.delete(metric);
+          } else {
+            activeMetrics.add(metric);
+          }
+          renderFeelingsTab();
+        } else if (action === 'toggle-med') {
+          const med = state.meds.find(m => m.id === id);
+          if (med) {
+            const today = offsetDateISO(0);
+            if (!med.takenDates) med.takenDates = {};
+            med.takenDates[today] = !med.takenDates[today];
+            commit();
+          }
+        } else if (action === 'edit-med') {
+          const med = state.meds.find(m => m.id === id);
+          if (med) openMedModal(med);
+        } else if (action === 'del-med') {
+          const c = t().common;
+          askConfirm(c.deleteTitle, c.deleteMsg, () => {
+            state.meds = state.meds.filter(m => m.id !== id);
+            commit();
+            showToast(c.deletedToast);
+          });
+        } else if (action === 'toggle-question') {
+          const q = state.questions.find(item => item.id === id);
+          if (q) {
+            q.asked = !q.asked;
+            commit();
+          }
+        } else if (action === 'del-question') {
+          const c = t().common;
+          askConfirm(c.deleteTitle, c.deleteMsg, () => {
+            state.questions = state.questions.filter(item => item.id !== id);
+            commit();
+            showToast(c.deletedToast);
+          });
+        }
+      });
+
+      // Initialize
+      loadFeelingDraft(offsetDateISO(0));
+      renderAll();
+      if (!state.disclaimerAck) {
+        openModal('modalWelcome');
+      }
+    })();
+  </script>
+</body>
+</html>
